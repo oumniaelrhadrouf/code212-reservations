@@ -23,13 +23,16 @@ pipeline {
                           allowEmptyResults: true
                 }
             }
+        }
+
+        stage('Couverture du code') {
             steps {
-                    recordCoverage(
-                        tools: [[
-                            parser: 'JACOCO',
-                            pattern: 'target/site/jacoco/jacoco.xml'
-                        ]]
-                    )
+                recordCoverage(
+                    tools: [[
+                        parser: 'JACOCO',
+                        pattern: 'target/site/jacoco/jacoco.xml'
+                    ]]
+                )
             }
         }
     }
