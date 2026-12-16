@@ -20,6 +20,6 @@ public record Reservation(long id, String materiel, String demandeur,
     public boolean chevauche(Reservation autre) {
         return materiel.equals(autre.materiel())
             && debut.isBefore(autre.fin())
-            && !autre.debut().isAfter(fin);
+            && autre.debut().isBefore(fin);
     }
 }
