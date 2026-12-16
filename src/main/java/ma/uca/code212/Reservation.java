@@ -16,10 +16,9 @@ public record Reservation(long id, String materiel, String demandeur,
             throw new IllegalArgumentException("Le début doit précéder la fin");
         }
     }
-    // chevauche
     public boolean chevauche(Reservation autre) {
         return materiel.equals(autre.materiel())
             && debut.isBefore(autre.fin())
-            && !autre.debut().isAfter(fin);
+            && autre.debut().isBefore(fin);
     }
 }
