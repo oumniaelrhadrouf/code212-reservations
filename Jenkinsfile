@@ -14,7 +14,7 @@ pipeline {
 
         stage('Vérification Maven') {
             steps {
-                sh 'mvn -B clean verify'
+                bat 'mvn -B clean verify'
             }
         }
     }
