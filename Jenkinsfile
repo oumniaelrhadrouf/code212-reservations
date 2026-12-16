@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -15,6 +16,12 @@ pipeline {
         stage('Vérification Maven') {
             steps {
                 bat '"C:\\Program Files\\Apache\\apache-maven-3.10.0\\bin\\mvn.cmd" -B clean verify'
+            }
+            post {
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-*.xml',
+                          allowEmptyResults: true
+                }
             }
         }
     }
