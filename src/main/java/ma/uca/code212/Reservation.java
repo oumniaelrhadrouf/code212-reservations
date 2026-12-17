@@ -1,6 +1,8 @@
 package ma.uca.code212;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 
 public record Reservation(long id, String materiel, String demandeur,
@@ -21,5 +23,9 @@ public record Reservation(long id, String materiel, String demandeur,
         return materiel.equals(autre.materiel())
                 && debut.isBefore(autre.fin())
                 && autre.debut().isBefore(fin);
+    }
+
+    public long dureeMinutes() {
+        return Duration.between(debut.atZone(ZoneOffset.UTC), fin.atZone(ZoneOffset.UTC)).toMinutes();
     }
 }

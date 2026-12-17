@@ -2,15 +2,14 @@ package ma.uca.code212;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
-import java.time.Duration;
-import java.util.Comparator;
 
 public final class ServiceReservations {
     private final Map<String, String> catalogue = Map.of(
-        "CAM-01", "Caméra", "VR-01", "Casque VR", "3D-01", "Imprimante 3D"
+            "CAM-01", "Caméra", "VR-01", "Casque VR", "3D-01", "Imprimante 3D"
     );
     private final List<Reservation> reservations = new ArrayList<>();
     private long prochainId = 1;
@@ -20,7 +19,7 @@ public final class ServiceReservations {
     }
 
     public synchronized Reservation reserver(String code, String demandeur,
-                                              LocalDateTime debut, LocalDateTime fin) {
+                                             LocalDateTime debut, LocalDateTime fin) {
         if (code == null || !catalogue.containsKey(code)) {
             throw new IllegalArgumentException("Matériel inconnu");
         }
@@ -42,6 +41,7 @@ public final class ServiceReservations {
     public synchronized List<Reservation> lister() {
         return List.copyOf(reservations);
     }
+
     public synchronized List<Reservation> listerParMateriel(String materiel) {
         return reservations.stream()
                 .filter(reservation -> reservation.materiel().equals(materiel))
@@ -51,8 +51,7 @@ public final class ServiceReservations {
     public synchronized Map<String, Long> statistiquesDureeParMateriel() {
         Map<String, Long> resultat = new HashMap<>();
         for (Reservation r : reservations) {
-            long minutes = Duration.between(r.debut(), r.fin()).toMinutes();
-            resultat.merge(r.materiel(), minutes, Long::sum);
+            resultat.merge(r.materiel(), r.dureeMinutes(), Long::sum);
         }
         return resultat;
     }
@@ -75,8 +74,7 @@ public final class ServiceReservations {
     public synchronized long dureeTotaleMinutes(String materiel) {
         return reservations.stream()
                 .filter(r -> r.materiel().equals(materiel))
-                .mapToLong(r -> Duration.between(r.debut(), r.fin()).toMinutes())
+                .mapToLong(Reservation::dureeMinutes)
                 .sum();
     }
-
 }
