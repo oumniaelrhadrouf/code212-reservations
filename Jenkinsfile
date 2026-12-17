@@ -1,6 +1,10 @@
-
 pipeline {
     agent any
+
+    environment {
+        JAVA_HOME = 'C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.20.101-hotspot'
+        PATH = "C:\\Program Files\\Apache\\apache-maven-3.10.0\\bin;${env.JAVA_HOME}\\bin;${env.PATH}"
+    }
 
     options {
         skipDefaultCheckout()
@@ -39,7 +43,7 @@ pipeline {
         stage('Analyse SonarQube') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvn -B sonar:sonar'
+                    bat 'mvn -B sonar:sonar -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                 }
             }
         }
@@ -54,6 +58,12 @@ pipeline {
                         echo "Résultat Quality Gate : ${qg.status}"
                     }
                 }
+            }
+        }
+
+        stage('Livraison démo') {
+            steps {
+                echo 'Livraison de démonstration : Quality Gate accepté'
             }
         }
     }
