@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
+import java.time.Duration;
 
 public final class ServiceReservations {
     private final Map<String, String> catalogue = Map.of(
@@ -43,6 +45,39 @@ public final class ServiceReservations {
         return reservations.stream()
                 .filter(reservation -> reservation.materiel().equals(materiel))
                 .toList();
+    }
+
+    public synchronized Map<String, Long> statistiquesDureeParMateriel() {
+        Map<String, Long> resultat = new HashMap<>();
+        for (Reservation r : reservations) {
+            long minutes = Duration.between(r.debut(), r.fin()).toMinutes();
+            if (minutes <= 0) {
+                continue;
+            }
+            String cle = r.materiel();
+            if (resultat.containsKey(cle)) {
+                resultat.put(cle, resultat.get(cle) + minutes);
+            } else {
+                resultat.put(cle, minutes);
+            }
+        }
+        return resultat;
+    }
+
+    public synchronized String materielLePlusReserve() {
+        Map<String, Long> stats = statistiquesDureeParMateriel();
+        String meilleur = null;
+        long max = -1;
+        for (Map.Entry<String, Long> e : stats.entrySet()) {
+            if (e.getValue() > max) {
+                max = e.getValue();
+                meilleur = e.getKey();
+            } else if (e.getValue() == max && meilleur != null
+                    && e.getKey().compareTo(meilleur) < 0) {
+                meilleur = e.getKey();
+            }
+        }
+        return meilleur;
     }
 
 }

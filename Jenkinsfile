@@ -15,7 +15,7 @@ pipeline {
 
         stage('Vérification Maven') {
             steps {
-                bat '"C:\\Program Files\\Apache\\apache-maven-3.10.0\\bin\\mvn.cmd" -B clean verify'
+                bat 'mvn -B clean verify'
             }
             post {
                 always {
@@ -33,6 +33,27 @@ pipeline {
                         pattern: 'target/site/jacoco/jacoco.xml'
                     ]]
                 )
+            }
+        }
+
+        stage('Analyse SonarQube') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn -B sonar:sonar'
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    script {
+                        def qg = waitForQualityGate(
+                            abortPipeline: true
+                        )
+                        echo "Résultat Quality Gate : ${qg.status}"
+                    }
+                }
             }
         }
     }
