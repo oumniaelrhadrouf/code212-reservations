@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.time.Duration;
+import java.util.Comparator;
 
 public final class ServiceReservations {
     private final Map<String, String> catalogue = Map.of(
@@ -51,67 +52,31 @@ public final class ServiceReservations {
         Map<String, Long> resultat = new HashMap<>();
         for (Reservation r : reservations) {
             long minutes = Duration.between(r.debut(), r.fin()).toMinutes();
-            if (minutes <= 0) {
-                continue;
-            }
-            String cle = r.materiel();
-            if (resultat.containsKey(cle)) {
-                resultat.put(cle, resultat.get(cle) + minutes);
-            } else {
-                resultat.put(cle, minutes);
-            }
+            resultat.merge(r.materiel(), minutes, Long::sum);
         }
         return resultat;
     }
 
     public synchronized String materielLePlusReserve() {
-        Map<String, Long> stats = statistiquesDureeParMateriel();
-        String meilleur = null;
-        long max = -1;
-        for (Map.Entry<String, Long> e : stats.entrySet()) {
-            if (e.getValue() > max) {
-                max = e.getValue();
-                meilleur = e.getKey();
-            } else if (e.getValue() == max && meilleur != null
-                    && e.getKey().compareTo(meilleur) < 0) {
-                meilleur = e.getKey();
-            }
-        }
-        return meilleur;
+        return statistiquesDureeParMateriel().entrySet().stream()
+                .max(Map.Entry.<String, Long>comparingByValue()
+                        .thenComparing(Map.Entry.comparingByKey(Comparator.reverseOrder())))
+                .map(Map.Entry::getKey)
+                .orElse(null);
     }
 
     public synchronized List<String> materielsSansReservation() {
-        List<String> libres = new ArrayList<>();
-        for (String code : catalogue.keySet()) {
-            boolean trouve = false;
-            for (Reservation r : reservations) {
-                if (r.materiel().equals(code)) {
-                    trouve = true;
-                    break;
-                }
-            }
-            if (!trouve) {
-                libres.add(code);
-            }
-        }
-        if (libres.isEmpty()) {
-            return List.of();
-        }
-        libres.sort(String::compareTo);
-        return libres;
+        return catalogue.keySet().stream()
+                .filter(code -> reservations.stream().noneMatch(r -> r.materiel().equals(code)))
+                .sorted()
+                .toList();
     }
 
     public synchronized long dureeTotaleMinutes(String materiel) {
-        long total = 0;
-        for (Reservation r : reservations) {
-            if (r.materiel().equals(materiel)) {
-                long minutes = Duration.between(r.debut(), r.fin()).toMinutes();
-                if (minutes > 0) {
-                    total += minutes;
-                }
-            }
-        }
-        return total;
+        return reservations.stream()
+                .filter(r -> r.materiel().equals(materiel))
+                .mapToLong(r -> Duration.between(r.debut(), r.fin()).toMinutes())
+                .sum();
     }
 
 }
