@@ -80,4 +80,38 @@ public final class ServiceReservations {
         return meilleur;
     }
 
+    public synchronized List<String> materielsSansReservation() {
+        List<String> libres = new ArrayList<>();
+        for (String code : catalogue.keySet()) {
+            boolean trouve = false;
+            for (Reservation r : reservations) {
+                if (r.materiel().equals(code)) {
+                    trouve = true;
+                    break;
+                }
+            }
+            if (!trouve) {
+                libres.add(code);
+            }
+        }
+        if (libres.isEmpty()) {
+            return List.of();
+        }
+        libres.sort(String::compareTo);
+        return libres;
+    }
+
+    public synchronized long dureeTotaleMinutes(String materiel) {
+        long total = 0;
+        for (Reservation r : reservations) {
+            if (r.materiel().equals(materiel)) {
+                long minutes = Duration.between(r.debut(), r.fin()).toMinutes();
+                if (minutes > 0) {
+                    total += minutes;
+                }
+            }
+        }
+        return total;
+    }
+
 }
